@@ -1,26 +1,27 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.5.7/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
   "files": {
     "includes": [
       "lib/**/*.ts",
       "entrypoints/**/*.ts",
+      "entrypoints/**/*.vue",
+      "components/**/*.ts",
+      "components/**/*.vue",
       "tests/**/*.ts",
       "scripts/**/*.ts",
-      "testpage/**/*.mjs",
       "*.ts",
-      "**/*.json"
+      "**/*.json",
+      "testpage/**/*.mjs"
     ],
     "ignoreUnknown": true
   },
   "formatter": {
     "indentStyle": "space"
-  },
-  "linter": {
-    "rules": {
-      "complexity": {
-        "noStaticOnlyClass": "off"
-      }
-    }
   },
   "javascript": {
     "formatter": {
@@ -47,5 +48,12 @@
         }
       }
     }
-  ]
+  ],
+  "linter": {
+    "rules": {
+      "complexity": {
+        "noStaticOnlyClass": "off"
+      }
+    }
+  }
 }

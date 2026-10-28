@@ -21,9 +21,11 @@ logic lives in `lib/` (unit tested), UI in `entrypoints/`.
 
 ## Commands (npm + Node 22)
 
-- `npm run build` / `build:firefox`, `npm test`, `npm run lint:types`, `npm run lint:code`
-  (`format` to format), `npm run release <version>` (see README)
-- `npm run lint:ext`: two `UNSAFE_VAR_ASSIGNMENT` warnings from Vue's `runtime-dom` are expected.
+- `npm run dev` / `dev:firefox`: dev build that opens a browser (`NO_OPEN=1` skips the launch)
+- `npm run build` / `build:firefox`: production builds → `.output/{chrome,firefox}`
+- `npm run check`: types, Biome, tests and `web-ext lint`; run it after every change
+- `npm run format`: format with Biome
+- `npm run release -- <version>`: release, see README
 - Browser testing: `npm run build:e2e` (open shadow root) + `npm run testpage`, see README.
 
 ## Conventions and pitfalls

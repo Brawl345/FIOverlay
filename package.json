@@ -1,33 +1,42 @@
 {
   "name": "fioverlay",
-  "description": "FIOverlay",
   "version": "3.0.0",
+  "description": "FIOverlay",
+  "private": true,
+  "type": "module",
   "author": "Brawl345",
   "license": "Unlicense",
   "repository": {
     "url": "https://github.com/Brawl345/FIOverlay"
   },
-  "type": "module",
+  "release": {
+    "channel": "github",
+    "browsers": [
+      "chrome",
+      "firefox"
+    ]
+  },
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
     "build-for-amo": "npm run build:firefox",
-    "build:e2e": "wxt build --mode e2e",
-    "build:e2e:firefox": "wxt build -b firefox --mode e2e",
-    "testpage": "node testpage/server.mjs",
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "postinstall": "wxt prepare",
+    "check": "npm run lint:types && npm run lint:code && npm test && npm run lint:ext",
     "lint:types": "wxt prepare && vue-tsc --noEmit",
     "lint:code": "biome lint",
-    "lint:ext": "wxt build -b firefox && web-ext lint --self-hosted -s .output/firefox-mv3",
     "lint:code-fix": "biome lint --fix",
+    "lint:ext": "npm run build:firefox && web-ext lint --no-config-discovery --self-hosted -s .output/firefox",
     "format": "biome format --fix",
-    "test": "vitest run",
+    "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
-    "release": "tsx scripts/release.ts"
+    "release": "tsx scripts/release.ts",
+    "build:e2e": "wxt build --mode e2e",
+    "build:e2e:firefox": "wxt build -b firefox --mode e2e",
+    "testpage": "node testpage/server.mjs"
   },
   "dependencies": {
     "vue": "3.5.41"

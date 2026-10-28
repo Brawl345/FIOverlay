@@ -31,14 +31,7 @@ npm install
 npm run dev
 ```
 
-For Firefox, use `npm run dev:firefox`.
-
-```bash
-npm run build
-npm run lint:types
-npm run lint:code
-npm test
-```
+`npm run dev:firefox` starts Firefox instead. `npm run check` runs type checks, Biome, the tests and `web-ext lint`.
 
 ### Test page
 
@@ -47,14 +40,16 @@ supported cases and payloads to paste into them: files with metadata, links to i
 network, slow and oversized downloads. For every file a page receives, it shows the date, SHA-256
 and metadata, compared with the original.
 
-`npm run build:e2e` (or `build:e2e:firefox`) builds to `.output/<browser>-mv3-e2e`, where the
+`npm run build:e2e` (or `build:e2e:firefox`) builds to `.output/<browser>-e2e`, where the
 overlay uses an open shadow root so browser automation can reach it. The test page exposes
 `window.fio` for scripts: `await fio.paste('jpeg-meta', 'images')` opens the overlay on an input and
 pastes a payload, `fio.results` holds what the inputs received.
 
 ## Release
 
-Run `npm run release <version>` to build and package both browser versions, create the release files, and publish a GitHub release.
+Write the changes under `## Unreleased` in `CHANGES.md`, then run `npm run release -- <version>`. `npm run release -- --dry-run <version>` builds the packages into `output/` without committing anything.
+
+The release packs a CRX (signed with `public.pem`, which must never be regenerated because the Chrome extension ID derives from it) and an unsigned XPI, writes `updates.xml` and `updates.json`, pushes the commit and tag and creates a GitHub release with both files. Installed copies update through these manifests.
 
 ## Screenshots
 
