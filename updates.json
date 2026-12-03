@@ -3,9 +3,9 @@
     "fioverlay@brawl345.github.com": {
       "updates": [
         {
-          "version": "3.0.0",
-          "update_link": "https://github.com/Brawl345/FIOverlay/releases/download/3.0.0/fioverlay-3.0.0.xpi",
-          "update_info_url": "https://raw.githubusercontent.com/Brawl345/FIOverlay/refs/tags/3.0.0/CHANGES.md"
+          "version": "3.0.1",
+          "update_link": "https://github.com/Brawl345/FIOverlay/releases/download/3.0.1/fioverlay-3.0.1.xpi",
+          "update_info_url": "https://raw.githubusercontent.com/Brawl345/FIOverlay/refs/tags/3.0.1/CHANGES.md"
         }
       ]
     }

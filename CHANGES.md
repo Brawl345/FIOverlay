@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.1
+
+- Fields with an invalid `accept` value like `*` take every file
+
 ## v3.0.0
 
 - New design with keyboard shortcuts
