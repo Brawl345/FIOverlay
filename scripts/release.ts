@@ -132,7 +132,7 @@ function preflight(config: Config): void {
     '--untracked-files=no',
   ])
     .split('\n')
-    .filter((line) => line && line.slice(3) !== 'CHANGES.md');
+    .filter((line) => line && line.slice(2).trim() !== 'CHANGES.md');
   if (dirty.length > 0 && !config.dryRun) {
     fail(`Uncommitted changes besides CHANGES.md:\n${dirty.join('\n')}`);
   }
