@@ -31,18 +31,27 @@ export function generatedName(mime: string, prefix = 'pasted'): string {
   return `${prefix}-${stamp}.${extensionForMime(mime)}`;
 }
 
+function acceptTokens(accept: string): string[] {
+  return accept
+    .split(',')
+    .map((token) => token.trim().toLowerCase())
+    .filter(
+      (token) =>
+        (token.startsWith('.') && token.length > 1) ||
+        /^[^/\s]+\/[^/\s]+$/.test(token),
+    );
+}
+
 /**
  * Mirrors the browser's own `accept` matching: a comma separated list of
  * extensions (`.png`), exact MIME types and wildcard groups (`image/*`).
+ * Invalid tokens like `*` are ignored.
  */
 export function matchesAccept(
   file: { name: string; type: string },
   accept: string,
 ): boolean {
-  const tokens = accept
-    .split(',')
-    .map((token) => token.trim().toLowerCase())
-    .filter(Boolean);
+  const tokens = acceptTokens(accept);
   if (tokens.length === 0) return true;
 
   const name = file.name.toLowerCase();
@@ -68,10 +77,8 @@ const LABEL_ALIASES: Record<string, string> = {
  * (`image/*`), `image/jpeg`, `.jpg` and `.jpeg` all become `JPG`.
  */
 export function acceptLabels(accept: string): string[] {
-  const labels = accept
-    .split(',')
-    .map((token) => token.trim().toLowerCase())
-    .filter((token) => token && token !== '*/*')
+  const labels = acceptTokens(accept)
+    .filter((token) => token !== '*/*')
     .map((token) => {
       if (token.endsWith('/*')) return token;
       const raw = (

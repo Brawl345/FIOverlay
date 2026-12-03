@@ -48,6 +48,12 @@ describe('matchesAccept', () => {
     expect(matchesAccept(png, '')).toBe(true);
     expect(matchesAccept({ name: 'a', type: '' }, ' , ')).toBe(true);
   });
+
+  it('ignores invalid tokens', () => {
+    expect(matchesAccept(png, '*')).toBe(true);
+    expect(matchesAccept(png, '*, .')).toBe(true);
+    expect(matchesAccept(png, '*,.pdf')).toBe(false);
+  });
 });
 
 describe('naming', () => {
@@ -121,6 +127,7 @@ describe('acceptLabels', () => {
       'SVG',
     ]);
     expect(acceptLabels('*/*')).toEqual([]);
+    expect(acceptLabels('*')).toEqual([]);
     expect(acceptLabels('')).toEqual([]);
   });
 });
