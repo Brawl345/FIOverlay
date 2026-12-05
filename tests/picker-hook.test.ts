@@ -1,12 +1,4 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  type Mock,
-  vi,
-} from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 import { PICKER_EVENT } from '../lib/messages';
 import { installPickerHook } from '../lib/picker-hook';
 
@@ -51,11 +43,7 @@ afterEach(() => {
   document.body.replaceChildren();
   HTMLElement.prototype.click = originalClick;
   if (originalShowPicker) {
-    Object.defineProperty(
-      HTMLInputElement.prototype,
-      'showPicker',
-      originalShowPicker,
-    );
+    Object.defineProperty(HTMLInputElement.prototype, 'showPicker', originalShowPicker);
   } else {
     delete (HTMLInputElement.prototype as { showPicker?: unknown }).showPicker;
   }

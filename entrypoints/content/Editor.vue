@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
-import {
-  editOutputType,
-  encodeCanvas,
-  renameToType,
-} from '../../lib/convert';
+import { editOutputType, encodeCanvas, renameToType } from '../../lib/convert';
 import { formatSize } from '../../lib/files';
 import { t } from '../../lib/i18n';
 
@@ -16,10 +12,7 @@ interface Rect {
 }
 
 type Corner = 'nw' | 'ne' | 'sw' | 'se';
-type Grab =
-  | { kind: 'move' }
-  | { kind: 'draw' }
-  | { kind: 'corner'; corner: Corner };
+type Grab = { kind: 'move' } | { kind: 'draw' } | { kind: 'corner'; corner: Corner };
 
 const CORNERS: Corner[] = ['nw', 'ne', 'sw', 'se'];
 const MIN_CROP = 16;
@@ -52,9 +45,7 @@ const rotated = computed(() => {
     : { width: source.height, height: source.width };
 });
 
-const scale = computed(() =>
-  rotated.value.width ? display.value.width / rotated.value.width : 1,
-);
+const scale = computed(() => (rotated.value.width ? display.value.width / rotated.value.width : 1));
 
 const output = computed(() => ({
   width: Math.max(1, Math.round((crop.value.width * percent.value) / 100)),
@@ -63,9 +54,7 @@ const output = computed(() => ({
 
 /** With nothing cropped away a drag inside the rectangle starts a new crop. */
 const full = computed(
-  () =>
-    crop.value.width >= rotated.value.width &&
-    crop.value.height >= rotated.value.height,
+  () => crop.value.width >= rotated.value.width && crop.value.height >= rotated.value.height,
 );
 
 const type = computed(() => editOutputType(props.file, props.accept));
@@ -278,14 +267,9 @@ function encode(source: ImageBitmap): Promise<Blob> {
   const scaleX = target.width / area.width;
   const scaleY = target.height / area.height;
   out.setTransform(
-    new DOMMatrix([
-      scaleX,
-      0,
-      0,
-      scaleY,
-      -area.x * scaleX,
-      -area.y * scaleY,
-    ]).multiply(DOMMatrix.fromMatrix(transformFor(1))),
+    new DOMMatrix([scaleX, 0, 0, scaleY, -area.x * scaleX, -area.y * scaleY]).multiply(
+      DOMMatrix.fromMatrix(transformFor(1)),
+    ),
   );
   out.drawImage(source, 0, 0);
   return encodeCanvas(target, type.value);
@@ -299,9 +283,7 @@ const stateKey = computed(() =>
 /** The bytes of the current state, encoded in the background once it settles. */
 const encoded = shallowRef<{ key: string; blob: Blob } | null>(null);
 const outputSize = computed(() =>
-  encoded.value?.key === stateKey.value
-    ? formatSize(encoded.value.blob.size)
-    : '…',
+  encoded.value?.key === stateKey.value ? formatSize(encoded.value.blob.size) : '…',
 );
 
 const ESTIMATE_DELAY_MS = 300;
@@ -332,10 +314,7 @@ async function save(): Promise<void> {
   if (!source || busy.value) return;
   busy.value = true;
   try {
-    const blob =
-      encoded.value?.key === stateKey.value
-        ? encoded.value.blob
-        : await encode(source);
+    const blob = encoded.value?.key === stateKey.value ? encoded.value.blob : await encode(source);
     emit(
       'apply',
       new File([blob], outputName.value, {
@@ -478,14 +457,7 @@ onUnmounted(() => {
       <span class="fio-editor-divider" />
       <label class="fio-editor-scale">
         <span>{{ t('labelScale') }}</span>
-        <input
-          v-model.number="percent"
-          type="range"
-          min="5"
-          max="100"
-          step="1"
-          class="fio-range"
-        />
+        <input v-model.number="percent" type="range" min="5" max="100" step="1" class="fio-range" />
         <span class="fio-editor-value">{{ percent }} %</span>
       </label>
       <span class="fio-editor-divider" />

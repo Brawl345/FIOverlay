@@ -85,11 +85,9 @@ describe('dataUrlToBlob', () => {
 
 describe('clipboard html', () => {
   it('picks the first absolute image url', () => {
-    expect(
-      imageUrlFromHtml(
-        '<meta charset="utf-8"><img src="https://x.test/a.png">',
-      ),
-    ).toBe('https://x.test/a.png');
+    expect(imageUrlFromHtml('<meta charset="utf-8"><img src="https://x.test/a.png">')).toBe(
+      'https://x.test/a.png',
+    );
     expect(imageUrlFromHtml('<img src="/relative.png">')).toBeNull();
     expect(imageUrlFromHtml('<p>no image</p>')).toBeNull();
   });
@@ -103,12 +101,8 @@ describe('clipboard html', () => {
 
 describe('linkFromText', () => {
   it('takes a single link and nothing else', () => {
-    expect(linkFromText('  https://example.com/a.png\n')).toBe(
-      'https://example.com/a.png',
-    );
-    expect(linkFromText('data:image/png;base64,AAAA')).toBe(
-      'data:image/png;base64,AAAA',
-    );
+    expect(linkFromText('  https://example.com/a.png\n')).toBe('https://example.com/a.png');
+    expect(linkFromText('data:image/png;base64,AAAA')).toBe('data:image/png;base64,AAAA');
     expect(linkFromText('see https://example.com/a.png')).toBeNull();
     expect(linkFromText('file:///etc/passwd')).toBeNull();
     expect(linkFromText('hello')).toBeNull();
@@ -118,14 +112,8 @@ describe('linkFromText', () => {
 describe('acceptLabels', () => {
   it('keeps groups and shortens types, without duplicates', () => {
     expect(acceptLabels('image/*')).toEqual(['image/*']);
-    expect(acceptLabels('image/jpeg,.jpg, .JPEG,image/png')).toEqual([
-      'JPG',
-      'PNG',
-    ]);
-    expect(acceptLabels('.pdf,application/pdf,image/svg+xml')).toEqual([
-      'PDF',
-      'SVG',
-    ]);
+    expect(acceptLabels('image/jpeg,.jpg, .JPEG,image/png')).toEqual(['JPG', 'PNG']);
+    expect(acceptLabels('.pdf,application/pdf,image/svg+xml')).toEqual(['PDF', 'SVG']);
     expect(acceptLabels('*/*')).toEqual([]);
     expect(acceptLabels('*')).toEqual([]);
     expect(acceptLabels('')).toEqual([]);
@@ -134,17 +122,13 @@ describe('acceptLabels', () => {
 
 describe('sanitizeFileName', () => {
   it('keeps a readable name and drops path characters', () => {
-    expect(sanitizeFileName(' my report:2026/final.pdf ')).toBe(
-      'my report_2026_final.pdf',
-    );
+    expect(sanitizeFileName(' my report:2026/final.pdf ')).toBe('my report_2026_final.pdf');
     expect(sanitizeFileName('../../etc/passwd')).toBe('_.._etc_passwd');
     expect(sanitizeFileName('x'.repeat(300)).length).toBe(200);
   });
 
   it('drops control characters and bidi overrides', () => {
-    expect(sanitizeFileName(`photo${String.fromCharCode(0x202e)}gpj.exe`)).toBe(
-      'photogpj.exe',
-    );
+    expect(sanitizeFileName(`photo${String.fromCharCode(0x202e)}gpj.exe`)).toBe('photogpj.exe');
     expect(sanitizeFileName('a\u0000b\nc.png')).toBe('abc.png');
   });
 });

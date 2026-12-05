@@ -107,9 +107,7 @@ const canConfirm = computed(() => items.value.length > 0 && !busy.value);
 // Deliberately not gated on the scheme: an unusable URL earns an explanation,
 // not a button that silently stays dead.
 const canFetch = computed(() => !busy.value && url.value.trim().length > 0);
-const title = computed(() =>
-  t(props.multiple ? 'overlayTitleMany' : 'overlayTitle'),
-);
+const title = computed(() => t(props.multiple ? 'overlayTitleMany' : 'overlayTitle'));
 /** Two labels at most, so an obscure list of twenty types stays one line. */
 const acceptBadge = computed(() => {
   const labels = acceptLabels(accept.value).map((label) => {
@@ -124,29 +122,21 @@ const acceptBadge = computed(() => {
 const notice = computed(() => {
   const converted = items.value.filter((item) => item.converted !== null).length;
   if (converted === 0) return '';
-  return converted === 1
-    ? t('noticeConvertedOne')
-    : t('noticeConverted', String(converted));
+  return converted === 1 ? t('noticeConvertedOne') : t('noticeConverted', String(converted));
 });
 const summary = computed(() => {
   const list = items.value;
   if (list.length === 0) return t('summaryEmpty');
   const size = formatSize(list.reduce((sum, item) => sum + item.file.size, 0));
   const base =
-    list.length === 1
-      ? t('summaryOne', size)
-      : t('summaryMany', [String(list.length), size]);
+    list.length === 1 ? t('summaryOne', size) : t('summaryMany', [String(list.length), size]);
   return stripping.value ? `${base} · ${t('summaryStripped')}` : base;
 });
 const discardText = computed(() =>
-  items.value.length > 1
-    ? t('discardTextMany', String(items.value.length))
-    : t('discardTextOne'),
+  items.value.length > 1 ? t('discardTextMany', String(items.value.length)) : t('discardTextOne'),
 );
 const confirmLabel = computed(() =>
-  items.value.length > 1
-    ? t('actionConfirmMany', String(items.value.length))
-    : t('actionConfirm'),
+  items.value.length > 1 ? t('actionConfirmMany', String(items.value.length)) : t('actionConfirm'),
 );
 const percent = computed(() => {
   const current = progress.value;
@@ -187,27 +177,25 @@ async function convertForField(file: File): Promise<Item | null> {
 async function addFiles(files: readonly File[]): Promise<void> {
   const pattern = accept.value;
   const results = await Promise.all(
-    files.map(
-      (file): Promise<Item | null> | Item =>
-        !pattern || matchesAccept(file, pattern)
-          ? {
-              id: nextId++,
-              file,
-              name: file.name,
-              dimensions: null,
-              converted: null,
-              resetDate: false,
-              rehash: false,
-            }
-          : convertForField(file),
+    files.map((file): Promise<Item | null> | Item =>
+      !pattern || matchesAccept(file, pattern)
+        ? {
+            id: nextId++,
+            file,
+            name: file.name,
+            dimensions: null,
+            converted: null,
+            resetDate: false,
+            rehash: false,
+          }
+        : convertForField(file),
     ),
   );
   const accepted = results.filter((item): item is Item => item !== null);
   const rejected = results.length - accepted.length;
 
   if (accepted.length === 0) {
-    error.value =
-      rejected > 0 ? t('errorAcceptMismatch', pattern) : t('errorClipboardEmpty');
+    error.value = rejected > 0 ? t('errorAcceptMismatch', pattern) : t('errorClipboardEmpty');
     return;
   }
 
@@ -217,15 +205,11 @@ async function addFiles(files: readonly File[]): Promise<void> {
       : rejected === 1
         ? t('errorSomeRejectedOne')
         : t('errorSomeRejected', String(rejected));
-  items.value = props.multiple
-    ? [...items.value, ...accepted]
-    : accepted.slice(-1);
+  items.value = props.multiple ? [...items.value, ...accepted] : accepted.slice(-1);
 }
 
 function measured(id: number, dimensions: Dimensions): void {
-  items.value = items.value.map((item) =>
-    item.id === id ? { ...item, dimensions } : item,
-  );
+  items.value = items.value.map((item) => (item.id === id ? { ...item, dimensions } : item));
 }
 
 async function apply(result: PickResult): Promise<void> {
@@ -388,9 +372,7 @@ function commitRename(): void {
 function renameTo(input: string, previous: string): string {
   const cleaned = sanitizeFileName(input);
   if (!cleaned) return previous;
-  return splitFileName(cleaned)[1]
-    ? cleaned
-    : cleaned + splitFileName(previous)[1];
+  return splitFileName(cleaned)[1] ? cleaned : cleaned + splitFileName(previous)[1];
 }
 
 /** The bytes stay untouched; only the name and the date the page reads change. */
@@ -498,9 +480,7 @@ function onShot(file: File): void {
 
 /** Vector and animated sources have no meaningful canvas round trip. */
 function isEditable(item: Item): boolean {
-  return (
-    item.file.type.startsWith('image/') && item.file.type !== 'image/svg+xml'
-  );
+  return item.file.type.startsWith('image/') && item.file.type !== 'image/svg+xml';
 }
 
 /**
@@ -617,11 +597,7 @@ defineExpose({
   /** True when `key` belongs to a source and ran it. */
   shortcut: (key: string): boolean => {
     const layered =
-      discarding.value ||
-      preview.value ||
-      editor.value ||
-      camera.value ||
-      editing.value !== null;
+      discarding.value || preview.value || editor.value || camera.value || editing.value !== null;
     if (layered) return false;
     const pressed = key.toLowerCase();
     const source = sources.value.find(
@@ -667,11 +643,7 @@ onMounted(() => {
       <header class="fio-head">
         <Logo />
         <h1 class="fio-title">{{ title }}</h1>
-        <span
-          v-if="acceptBadge"
-          class="fio-accept"
-          :title="t('acceptHint', accept)"
-        >
+        <span v-if="acceptBadge" class="fio-accept" :title="t('acceptHint', accept)">
           {{ acceptBadge }}
         </span>
         <button
@@ -824,11 +796,7 @@ onMounted(() => {
               <template v-if="item.dimensions">
                 · {{ item.dimensions.width }} × {{ item.dimensions.height }} px
               </template>
-              <span
-                v-if="item.converted"
-                class="fio-tag"
-                :title="t('itemConvertedHint')"
-              >
+              <span v-if="item.converted" class="fio-tag" :title="t('itemConvertedHint')">
                 {{ item.converted }}
               </span>
             </span>
@@ -977,19 +945,10 @@ onMounted(() => {
         </p>
         <p id="fio-discard-text" class="fio-discard-text">{{ discardText }}</p>
         <div class="fio-discard-actions">
-          <button
-            ref="keepButton"
-            type="button"
-            class="fio-btn"
-            @click="keepFiles"
-          >
+          <button ref="keepButton" type="button" class="fio-btn" @click="keepFiles">
             {{ t('actionKeep') }}
           </button>
-          <button
-            type="button"
-            class="fio-btn fio-btn-danger"
-            @click="emit('cancel')"
-          >
+          <button type="button" class="fio-btn fio-btn-danger" @click="emit('cancel')">
             {{ t('actionDiscard') }}
           </button>
         </div>

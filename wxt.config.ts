@@ -34,9 +34,7 @@ export default defineConfig({
           128: '/icons/128.png',
         },
       },
-      ...(updates && browser === 'chrome'
-        ? { update_url: `${updateBase}/updates.xml` }
-        : {}),
+      ...(updates && browser === 'chrome' ? { update_url: `${updateBase}/updates.xml` } : {}),
       options_ui: {
         page: 'options.html',
         open_in_tab: true,
@@ -50,9 +48,7 @@ export default defineConfig({
           data_collection_permissions: {
             required: ['none'],
           },
-          ...(updates && browser === 'firefox'
-            ? { update_url: `${updateBase}/updates.json` }
-            : {}),
+          ...(updates && browser === 'firefox' ? { update_url: `${updateBase}/updates.json` } : {}),
         },
         // `data_collection_permissions` only exists on Android from 142 on,
         // while desktop has it since 140.

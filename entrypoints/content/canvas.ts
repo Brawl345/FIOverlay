@@ -45,20 +45,22 @@ async function decodeViaImage(file: File): Promise<Decoded> {
   }
 }
 
+function asBitmap(bitmap: ImageBitmap): Decoded {
+  return {
+    source: bitmap,
+    width: bitmap.width,
+    height: bitmap.height,
+    scalable: false,
+    dispose: () => bitmap.close(),
+  };
+}
+
 /**
  * Passing both resize options only preserves the aspect ratio when they already
  * match it, so the target is computed from the natural size - which the caller
  * learns from the first (full) decode and hands back in afterwards.
  */
 async function decode(file: File, target: Dimensions | null): Promise<Decoded> {
-  const asBitmap = (bitmap: ImageBitmap): Decoded => ({
-    source: bitmap,
-    width: bitmap.width,
-    height: bitmap.height,
-    scalable: false,
-    dispose: () => bitmap.close(),
-  });
-
   if (target) {
     try {
       return asBitmap(
@@ -94,9 +96,7 @@ export async function drawCover(
 
   let decoded: Decoded;
   try {
-    const scale = natural
-      ? Math.min(Math.max(side / natural.width, side / natural.height), 1)
-      : 0;
+    const scale = natural ? Math.min(Math.max(side / natural.width, side / natural.height), 1) : 0;
     decoded = await decode(
       file,
       natural
@@ -122,13 +122,7 @@ export async function drawCover(
     const scale = Math.max(side / decoded.width, side / decoded.height);
     const width = Math.round(decoded.width * scale);
     const height = Math.round(decoded.height * scale);
-    context.drawImage(
-      decoded.source,
-      (side - width) / 2,
-      (side - height) / 2,
-      width,
-      height,
-    );
+    context.drawImage(decoded.source, (side - width) / 2, (side - height) / 2, width, height);
     return natural ?? { width: decoded.width, height: decoded.height };
   } finally {
     decoded.dispose();

@@ -1,9 +1,4 @@
-import {
-  type EncodableType,
-  encodeCanvas,
-  isEncodable,
-  paint,
-} from './convert';
+import { type EncodableType, encodeCanvas, isEncodable, paint } from './convert';
 
 /** High enough that one round trip stays invisible on a photo. */
 const QUALITY = 0.95;

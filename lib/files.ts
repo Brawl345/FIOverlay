@@ -24,10 +24,7 @@ export function extensionForMime(mime: string): string {
 }
 
 export function generatedName(mime: string, prefix = 'pasted'): string {
-  const stamp = new Date()
-    .toISOString()
-    .replace(/[-:]/g, '')
-    .replace(/\..+$/, '');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+$/, '');
   return `${prefix}-${stamp}.${extensionForMime(mime)}`;
 }
 
@@ -36,9 +33,7 @@ function acceptTokens(accept: string): string[] {
     .split(',')
     .map((token) => token.trim().toLowerCase())
     .filter(
-      (token) =>
-        (token.startsWith('.') && token.length > 1) ||
-        /^[^/\s]+\/[^/\s]+$/.test(token),
+      (token) => (token.startsWith('.') && token.length > 1) || /^[^/\s]+\/[^/\s]+$/.test(token),
     );
 }
 
@@ -47,10 +42,7 @@ function acceptTokens(accept: string): string[] {
  * extensions (`.png`), exact MIME types and wildcard groups (`image/*`).
  * Invalid tokens like `*` are ignored.
  */
-export function matchesAccept(
-  file: { name: string; type: string },
-  accept: string,
-): boolean {
+export function matchesAccept(file: { name: string; type: string }, accept: string): boolean {
   const tokens = acceptTokens(accept);
   if (tokens.length === 0) return true;
 

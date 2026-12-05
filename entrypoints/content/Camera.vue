@@ -23,12 +23,7 @@ async function shoot(): Promise<void> {
   if (!element || !ready.value || busy.value) return;
   busy.value = true;
   try {
-    const canvas = paint(
-      element,
-      element.videoWidth,
-      element.videoHeight,
-      props.type,
-    );
+    const canvas = paint(element, element.videoWidth, element.videoHeight, props.type);
     const blob = await encodeCanvas(canvas, props.type);
     emit(
       'shot',
@@ -77,14 +72,7 @@ onUnmounted(() => {
 <template>
   <div class="fio-camera">
     <p v-if="failed" class="fio-camera-failed">{{ t('errorCameraFailed') }}</p>
-    <video
-      v-show="!failed"
-      ref="video"
-      class="fio-camera-view"
-      autoplay
-      muted
-      playsinline
-    />
+    <video v-show="!failed" ref="video" class="fio-camera-view" autoplay muted playsinline />
 
     <div class="fio-camera-bar">
       <button type="button" class="fio-btn" @click="emit('close')">

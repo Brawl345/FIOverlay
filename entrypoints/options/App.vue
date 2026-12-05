@@ -12,11 +12,7 @@ import {
   sortDomains,
 } from '../../lib/domains';
 import { t } from '../../lib/i18n';
-import {
-  getStripMetadata,
-  setStripMetadata,
-  STRIP_METADATA_KEY,
-} from '../../lib/settings';
+import { getStripMetadata, setStripMetadata, STRIP_METADATA_KEY } from '../../lib/settings';
 import Logo from '../content/Logo.vue';
 
 const domains = ref<string[]>([]);
@@ -60,10 +56,7 @@ async function save(next: string[]): Promise<boolean> {
     domains.value = await setDisabledDomains(next);
     return true;
   } catch (error) {
-    notify(
-      error instanceof DomainQuotaError ? 'optionsQuotaExceeded' : 'optionsSaveFailed',
-      true,
-    );
+    notify(error instanceof DomainQuotaError ? 'optionsQuotaExceeded' : 'optionsSaveFailed', true);
     return false;
   }
 }

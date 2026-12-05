@@ -28,13 +28,9 @@ export interface DownloadProgress {
 
 function fileNameFromUrl(url: string, mime: string): string {
   try {
-    const last = sanitizeFileName(
-      decodeURIComponent(new URL(url).pathname.split('/').pop() ?? ''),
-    );
+    const last = sanitizeFileName(decodeURIComponent(new URL(url).pathname.split('/').pop() ?? ''));
     if (!last) return generatedName(mime, 'download');
-    return /\.[a-z0-9]{2,5}$/i.test(last)
-      ? last
-      : `${last}.${extensionForMime(mime)}`;
+    return /\.[a-z0-9]{2,5}$/i.test(last) ? last : `${last}.${extensionForMime(mime)}`;
   } catch {
     return generatedName(mime, 'download');
   }
@@ -104,9 +100,7 @@ export function downloadUrl(
             finish({ files: [], error: 'errorDownloadFailed' });
             return;
           }
-          const fileName = name
-            ? sanitizeFileName(name)
-            : fileNameFromUrl(url, mime);
+          const fileName = name ? sanitizeFileName(name) : fileNameFromUrl(url, mime);
           finish({ files: [new File([blob], fileName, { type: mime })] });
           break;
         }
@@ -116,9 +110,7 @@ export function downloadUrl(
       }
     });
 
-    port.onDisconnect.addListener(() =>
-      finish({ files: [], error: 'errorDownloadFailed' }),
-    );
+    port.onDisconnect.addListener(() => finish({ files: [], error: 'errorDownloadFailed' }));
 
     port.postMessage({ url, source } satisfies DownloadRequest);
   });
@@ -143,8 +135,7 @@ export async function filesFromDataTransfer(
   if (direct.length > 0) return { files: direct };
 
   const items = Array.from(transfer.items);
-  const find = (type: string) =>
-    items.find((item) => item.kind === 'string' && item.type === type);
+  const find = (type: string) => items.find((item) => item.kind === 'string' && item.type === type);
 
   const html = find('text/html');
   if (html) {
@@ -181,18 +172,14 @@ export async function filesFromClipboardApi(
     if (imageType) {
       const blob = await item.getType(imageType);
       return {
-        files: [
-          new File([blob], generatedName(imageType), { type: imageType }),
-        ],
+        files: [new File([blob], generatedName(imageType), { type: imageType })],
       };
     }
   }
 
   for (const item of items) {
     if (!item.types.includes('text/html')) continue;
-    const url = imageUrlFromHtml(
-      await (await item.getType('text/html')).text(),
-    );
+    const url = imageUrlFromHtml(await (await item.getType('text/html')).text());
     if (url) return downloadUrl(url, onProgress, 'page');
   }
 

@@ -55,7 +55,7 @@ export function isDisabled(hostname: string, domains: string[]): boolean {
 }
 
 export function sortDomains(domains: string[]): string[] {
-  return [...new Set(domains)].sort((a, b) => a.localeCompare(b));
+  return [...new Set(domains)].toSorted((a, b) => a.localeCompare(b));
 }
 
 /** Thrown when the list does not fit into a single `storage.sync` item. */
@@ -110,9 +110,7 @@ export function buildExport(domains: string[]): DomainExport {
 /** Accepts both the export envelope and a bare array of domains. */
 export function parseImport(raw: string): string[] {
   const data: unknown = JSON.parse(raw);
-  const list = Array.isArray(data)
-    ? data
-    : (data as DomainExport | null)?.disabledDomains;
+  const list = Array.isArray(data) ? data : (data as DomainExport | null)?.disabledDomains;
   if (!Array.isArray(list)) throw new Error('invalid');
   const domains = list
     .filter((entry): entry is string => typeof entry === 'string')

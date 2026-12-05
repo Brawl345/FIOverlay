@@ -21,18 +21,12 @@ onMounted(async () => {
   emit('measured', dimensions);
 });
 
-const label = computed(
-  () => props.name.split('.').pop()?.slice(0, 4).toUpperCase() ?? '?',
-);
+const label = computed(() => props.name.split('.').pop()?.slice(0, 4).toUpperCase() ?? '?');
 </script>
 
 <template>
   <div class="fio-thumb">
-    <canvas
-      ref="canvas"
-      class="fio-thumb-canvas"
-      :class="{ 'is-ready': rendered }"
-    />
+    <canvas ref="canvas" class="fio-thumb-canvas" :class="{ 'is-ready': rendered }" />
     <span v-if="!rendered" class="fio-thumb-ext">{{ label }}</span>
   </div>
 </template>

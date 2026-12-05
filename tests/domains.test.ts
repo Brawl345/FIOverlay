@@ -10,18 +10,14 @@ import {
 
 describe('normalizeDomain', () => {
   it('strips scheme, path, wildcard and case', () => {
-    expect(normalizeDomain('HTTPS://WWW.Example.com/upload?a=1')).toBe(
-      'www.example.com',
-    );
+    expect(normalizeDomain('HTTPS://WWW.Example.com/upload?a=1')).toBe('www.example.com');
     expect(normalizeDomain('*.example.com')).toBe('example.com');
     expect(normalizeDomain('  example.com. ')).toBe('example.com');
   });
 
   it('punycodes an IDN so it matches a visited hostname', () => {
     expect(normalizeDomain('münchen.de')).toBe('xn--mnchen-3ya.de');
-    expect(normalizeDomain('münchen.de')).toBe(
-      hostnameOf('https://münchen.de/upload'),
-    );
+    expect(normalizeDomain('münchen.de')).toBe(hostnameOf('https://münchen.de/upload'));
     expect(normalizeDomain('example.com:8080')).toBe('example.com');
   });
 
@@ -58,10 +54,7 @@ describe('import/export', () => {
   });
 
   it('accepts a bare array and normalizes entries', () => {
-    expect(parseImport('["https://WWW.Foo.de/x", "*.bar.de"]')).toEqual([
-      'bar.de',
-      'www.foo.de',
-    ]);
+    expect(parseImport('["https://WWW.Foo.de/x", "*.bar.de"]')).toEqual(['bar.de', 'www.foo.de']);
   });
 
   it('rejects junk', () => {

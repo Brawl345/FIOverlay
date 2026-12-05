@@ -37,11 +37,7 @@ onMounted(async () => {
 
 <template>
   <div class="fio-preview" @click="emit('close')">
-    <canvas
-      ref="canvas"
-      class="fio-preview-canvas"
-      :class="{ 'is-ready': ready }"
-    />
+    <canvas ref="canvas" class="fio-preview-canvas" :class="{ 'is-ready': ready }" />
     <p v-if="failed" class="fio-preview-failed">{{ t('errorPreviewFailed') }}</p>
     <p class="fio-preview-meta">
       {{ props.name }} · {{ formatSize(props.file.size) }}

@@ -46,10 +46,7 @@ export default defineContentScript({
     };
     void syncState();
 
-    const onStorageChanged = (
-      changes: Record<string, unknown>,
-      area: string,
-    ): void => {
+    const onStorageChanged = (changes: Record<string, unknown>, area: string): void => {
       if (area === 'sync' && DISABLED_DOMAINS_KEY in changes) void syncState();
     };
     browser.storage.onChanged.addListener(onStorageChanged);

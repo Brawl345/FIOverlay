@@ -1,11 +1,7 @@
 import { extensionForMime, matchesAccept, splitFileName } from './files';
 
 /** The image types every target browser can encode from a canvas. */
-export const ENCODABLE_TYPES = [
-  'image/png',
-  'image/jpeg',
-  'image/webp',
-] as const;
+export const ENCODABLE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
 
 export type EncodableType = (typeof ENCODABLE_TYPES)[number];
 
@@ -49,8 +45,7 @@ export function editOutputType(
 ): EncodableType {
   const own = isEncodable(file.type) ? file.type : null;
   const takes = (type: EncodableType): boolean =>
-    !accept.trim() ||
-    matchesAccept({ name: `image.${extensionForMime(type)}`, type }, accept);
+    !accept.trim() || matchesAccept({ name: `image.${extensionForMime(type)}`, type }, accept);
 
   if (own && takes(own)) return own;
   return ENCODABLE_TYPES.find(takes) ?? 'image/png';
@@ -97,16 +92,10 @@ export function paint(
 }
 
 /** Re-encodes an image, keeping its pixels and stem name. */
-export async function convertImage(
-  file: File,
-  type: EncodableType,
-): Promise<File> {
+export async function convertImage(file: File, type: EncodableType): Promise<File> {
   const bitmap = await createImageBitmap(file);
   try {
-    const blob = await encodeCanvas(
-      paint(bitmap, bitmap.width, bitmap.height, type),
-      type,
-    );
+    const blob = await encodeCanvas(paint(bitmap, bitmap.width, bitmap.height, type), type);
     return new File([blob], renameToType(file.name, type), {
       type,
       lastModified: file.lastModified,

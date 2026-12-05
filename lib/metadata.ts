@@ -11,10 +11,7 @@ type Bytes = Uint8Array<ArrayBuffer>;
  * CMYK or RGB JPEG is decoded) are structural or colour critical and stay. */
 function droppedJpegSegment(marker: number): boolean {
   return (
-    marker === 0xe1 ||
-    (marker >= 0xe3 && marker <= 0xed) ||
-    marker === 0xef ||
-    marker === 0xfe
+    marker === 0xe1 || (marker >= 0xe3 && marker <= 0xed) || marker === 0xef || marker === 0xfe
   );
 }
 
@@ -63,8 +60,7 @@ export function stripJpeg(bytes: Bytes): Bytes {
 }
 
 export function stripPng(bytes: Bytes): Bytes {
-  if (PNG_SIGNATURE.some((value, index) => bytes[index] !== value))
-    return bytes;
+  if (PNG_SIGNATURE.some((value, index) => bytes[index] !== value)) return bytes;
 
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const parts: Bytes[] = [bytes.subarray(0, 8)];

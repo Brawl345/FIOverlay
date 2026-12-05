@@ -16,11 +16,7 @@ function join(...parts: Uint8Array<ArrayBuffer>[]): Uint8Array<ArrayBuffer> {
 }
 
 /** `FFxx` segment with a two byte length and `size` payload bytes. */
-function segment(
-  marker: number,
-  size: number,
-  fill = 0x11,
-): Uint8Array<ArrayBuffer> {
+function segment(marker: number, size: number, fill = 0x11): Uint8Array<ArrayBuffer> {
   const length = size + 2;
   return join(
     bytes(0xff, marker, (length >> 8) & 0xff, length & 0xff),
@@ -28,10 +24,7 @@ function segment(
   );
 }
 
-function chunk(
-  type: string,
-  data: Uint8Array<ArrayBuffer>,
-): Uint8Array<ArrayBuffer> {
+function chunk(type: string, data: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> {
   const header = new Uint8Array(8);
   new DataView(header.buffer).setUint32(0, data.length);
   header.set(
@@ -41,10 +34,7 @@ function chunk(
   return join(header, data, bytes(0, 0, 0, 0));
 }
 
-function riffChunk(
-  type: string,
-  data: Uint8Array<ArrayBuffer>,
-): Uint8Array<ArrayBuffer> {
+function riffChunk(type: string, data: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> {
   const header = new Uint8Array(8);
   header.set(
     [...type].map((c) => c.charCodeAt(0)),
@@ -74,9 +64,7 @@ describe('stripJpeg', () => {
     expect(Array.from(out.subarray(0, 2))).toEqual([0xff, 0xd8]);
     expect(out.includes(0xaa)).toBe(false);
     expect(out.includes(0x99)).toBe(true);
-    expect(Array.from(out.subarray(out.length - scan.length))).toEqual(
-      Array.from(scan),
-    );
+    expect(Array.from(out.subarray(out.length - scan.length))).toEqual(Array.from(scan));
   });
 
   it('keeps the Adobe colour transform and skips fill bytes', () => {
@@ -129,22 +117,22 @@ describe('stripPng', () => {
   });
 });
 
-describe('stripWebp', () => {
-  function webp(...chunks: Uint8Array<ArrayBuffer>[]): Uint8Array<ArrayBuffer> {
-    const body = join(...chunks);
-    const header = new Uint8Array(12);
-    header.set(
-      [...'RIFF'].map((c) => c.charCodeAt(0)),
-      0,
-    );
-    header.set(
-      [...'WEBP'].map((c) => c.charCodeAt(0)),
-      8,
-    );
-    new DataView(header.buffer).setUint32(4, body.length + 4, true);
-    return join(header, body);
-  }
+function webp(...chunks: Uint8Array<ArrayBuffer>[]): Uint8Array<ArrayBuffer> {
+  const body = join(...chunks);
+  const header = new Uint8Array(12);
+  header.set(
+    [...'RIFF'].map((c) => c.charCodeAt(0)),
+    0,
+  );
+  header.set(
+    [...'WEBP'].map((c) => c.charCodeAt(0)),
+    8,
+  );
+  new DataView(header.buffer).setUint32(4, body.length + 4, true);
+  return join(header, body);
+}
 
+describe('stripWebp', () => {
   it('drops EXIF and XMP and fixes the RIFF size', () => {
     const flags = new Uint8Array(10);
     flags[0] = 0b00101100; // ICC + EXIF + XMP

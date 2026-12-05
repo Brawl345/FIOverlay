@@ -24,9 +24,7 @@ const ICON_SIZES = [16, 32, 48, 128] as const;
 
 function iconPaths(enabled: boolean): Record<number, string> {
   const dir = enabled ? '/icons' : '/icons/off';
-  return Object.fromEntries(
-    ICON_SIZES.map((size) => [size, `${dir}/${size}.png`]),
-  );
+  return Object.fromEntries(ICON_SIZES.map((size) => [size, `${dir}/${size}.png`]));
 }
 
 async function updateAction(tabId: number, enabled: boolean): Promise<void> {
@@ -50,9 +48,7 @@ async function showToggleError(tabId: number, error: unknown): Promise<void> {
     await browser.action.setTitle({
       tabId,
       title: t(
-        error instanceof DomainQuotaError
-          ? 'actionToggleQuotaExceeded'
-          : 'actionToggleFailed',
+        error instanceof DomainQuotaError ? 'actionToggleQuotaExceeded' : 'actionToggleFailed',
       ),
     });
   } catch {
@@ -95,15 +91,9 @@ function parseHttpUrl(value: string | undefined): URL | null {
  * or drag payload must not read anything the page itself could not: the local
  * network stays off limits unless it is the frame's own origin.
  */
-function reachable(
-  target: URL,
-  request: DownloadRequest,
-  frameOrigin: string | null,
-): boolean {
+function reachable(target: URL, request: DownloadRequest, frameOrigin: string | null): boolean {
   return (
-    request.source === 'user' ||
-    target.origin === frameOrigin ||
-    !isPrivateHost(target.hostname)
+    request.source === 'user' || target.origin === frameOrigin || !isPrivateHost(target.hostname)
   );
 }
 
@@ -153,8 +143,7 @@ async function streamDownload(
     }
 
     const mime =
-      response.headers.get('content-type')?.split(';')[0]?.trim() ||
-      'application/octet-stream';
+      response.headers.get('content-type')?.split(';')[0]?.trim() || 'application/octet-stream';
     if (request.source !== 'user' && !mime.startsWith('image/')) {
       await response.body?.cancel();
       send({ type: 'error', error: 'errorNotAnImage' });
@@ -172,9 +161,7 @@ async function streamDownload(
       type: 'meta',
       mime,
       size: Number.isFinite(declared) ? declared : 0,
-      name: filenameFromDisposition(
-        response.headers.get('content-disposition'),
-      ),
+      name: filenameFromDisposition(response.headers.get('content-disposition')),
     });
 
     const reader = response.body?.getReader();
@@ -203,21 +190,19 @@ async function streamDownload(
 }
 
 export default defineBackground(() => {
-  browser.runtime.onMessage.addListener(
-    (message: Message, sender, sendResponse) => {
-      if (message?.type !== 'init') return false;
+  browser.runtime.onMessage.addListener((message: Message, sender, sendResponse) => {
+    if (message?.type !== 'init') return false;
 
-      // `sender.tab.url` is the top level document, which is what the toolbar
-      // icon toggles - a cross origin upload iframe must follow the tab.
-      void isTabEnabled(sender.tab?.url ?? sender.url).then((enabled) => {
-        if (sender.tab?.id != null && sender.frameId === 0) {
-          void updateAction(sender.tab.id, enabled);
-        }
-        sendResponse({ enabled } satisfies InitResponse);
-      });
-      return true;
-    },
-  );
+    // `sender.tab.url` is the top level document, which is what the toolbar
+    // icon toggles - a cross origin upload iframe must follow the tab.
+    void isTabEnabled(sender.tab?.url ?? sender.url).then((enabled) => {
+      if (sender.tab?.id != null && sender.frameId === 0) {
+        void updateAction(sender.tab.id, enabled);
+      }
+      sendResponse({ enabled } satisfies InitResponse);
+    });
+    return true;
+  });
 
   browser.runtime.onConnect.addListener((port) => {
     if (port.name !== DOWNLOAD_PORT) return;

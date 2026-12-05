@@ -27,12 +27,8 @@ describe('targetTypeFor', () => {
   it('gives up on what a canvas cannot produce', () => {
     expect(targetTypeFor(avif, 'application/pdf')).toBeNull();
     expect(targetTypeFor(avif, '.tiff')).toBeNull();
-    expect(
-      targetTypeFor({ name: 'notes.txt', type: 'text/plain' }, 'image/png'),
-    ).toBeNull();
-    expect(
-      targetTypeFor({ name: 'logo.svg', type: 'image/svg+xml' }, 'image/png'),
-    ).toBeNull();
+    expect(targetTypeFor({ name: 'notes.txt', type: 'text/plain' }, 'image/png')).toBeNull();
+    expect(targetTypeFor({ name: 'logo.svg', type: 'image/svg+xml' }, 'image/png')).toBeNull();
   });
 });
 

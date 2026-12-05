@@ -69,9 +69,7 @@ const routes = {
 async function handle(req, res) {
   const path = new URL(req.url ?? '/', 'http://x').pathname;
   const route = routes[path];
-  console.log(
-    `${new Date().toLocaleTimeString()}  ${req.method} ${req.headers.host}${path}`,
-  );
+  console.log(`${new Date().toLocaleTimeString()}  ${req.method} ${req.headers.host}${path}`);
   if (!route) {
     res.writeHead(404, { 'content-type': 'text/plain' });
     res.end('not found\n');

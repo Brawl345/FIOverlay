@@ -1,7 +1,7 @@
 # LLM Guidance
 
 Chrome/Firefox MV3 extension that replaces native file pickers with an overlay accepting clipboard
-images. TypeScript + Vue 3 (`<script setup>`), [WXT](https://wxt.dev), Biome, Vitest. Framework-free
+images. TypeScript + Vue 3 (`<script setup>`), [WXT](https://wxt.dev), Oxlint, Oxfmt, Vitest. Framework-free
 logic lives in `lib/` (unit tested), UI in `entrypoints/`.
 
 ## Invariants
@@ -23,8 +23,8 @@ logic lives in `lib/` (unit tested), UI in `entrypoints/`.
 
 - `npm run dev` / `dev:firefox`: dev build that opens a browser (`NO_OPEN=1` skips the launch)
 - `npm run build` / `build:firefox`: production builds → `.output/{chrome,firefox}`
-- `npm run check`: types, Biome, tests and `web-ext lint`; run it after every change
-- `npm run format`: format with Biome
+- `npm run check`: types, Oxlint, Oxfmt check, tests and `web-ext lint`; run it after every change
+- `npm run format`: format with Oxfmt
 - `npm run release -- <version>`: release, see README
 - Browser testing: `npm run build:e2e` (open shadow root) + `npm run testpage`, see README.
 

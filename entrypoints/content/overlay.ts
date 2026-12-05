@@ -43,10 +43,7 @@ const HOST_STYLES: readonly [string, string][] = [
   ['display', 'block'],
 ];
 
-function style(
-  element: HTMLElement,
-  declarations: readonly [string, string][],
-): void {
+function style(element: HTMLElement, declarations: readonly [string, string][]): void {
   for (const [property, value] of declarations) {
     element.style.setProperty(property, value, 'important');
   }
@@ -57,9 +54,7 @@ function isEditable(element: Element | null): boolean {
   if (!active) return false;
   if (active.isContentEditable) return true;
   if (active.tagName === 'TEXTAREA') return true;
-  return (
-    active.tagName === 'INPUT' && (active as HTMLInputElement).type !== 'file'
-  );
+  return active.tagName === 'INPUT' && (active as HTMLInputElement).type !== 'file';
 }
 
 /** `shadow.activeElement` still resolves inside a closed root we hold. */
@@ -99,16 +94,13 @@ function adopt(shadow: ShadowRoot): void {
     }
     shadow.adoptedStyleSheets = [sheet];
   } catch {
-    const style = document.createElement('style');
-    style.textContent = css;
-    shadow.append(style);
+    const element = document.createElement('style');
+    element.textContent = css;
+    shadow.append(element);
   }
 }
 
-export function openOverlay(
-  ctx: ContentScriptContext,
-  input: HTMLInputElement,
-): Promise<void> {
+export function openOverlay(ctx: ContentScriptContext, input: HTMLInputElement): Promise<void> {
   return new Promise<void>((resolve) => {
     const previousFocus = document.activeElement as HTMLElement | null;
 
@@ -237,10 +229,7 @@ export function openOverlay(
 }
 
 /** Puts the picked files on the input and replays the events a page expects. */
-export function assignFiles(
-  input: HTMLInputElement,
-  files: readonly File[],
-): boolean {
+export function assignFiles(input: HTMLInputElement, files: readonly File[]): boolean {
   try {
     const transfer = new DataTransfer();
     for (const file of files) transfer.items.add(file);

@@ -1,21 +1,14 @@
 {
   "name": "fioverlay",
   "version": "3.0.1",
-  "description": "FIOverlay",
   "private": true,
-  "type": "module",
-  "author": "Brawl345",
+  "description": "FIOverlay",
   "license": "Unlicense",
+  "author": "Brawl345",
   "repository": {
     "url": "https://github.com/Brawl345/FIOverlay"
   },
-  "release": {
-    "channel": "github",
-    "browsers": [
-      "chrome",
-      "firefox"
-    ]
-  },
+  "type": "module",
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
@@ -25,33 +18,42 @@
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "postinstall": "wxt prepare",
-    "check": "npm run lint:types && npm run lint:code && npm test && npm run lint:ext",
+    "check": "npm run lint:types && npm run lint:code && npm run lint:format && npm test && npm run lint:ext",
     "lint:types": "wxt prepare && vue-tsc --noEmit",
-    "lint:code": "biome lint",
-    "lint:code-fix": "biome lint --fix",
+    "lint:code": "oxlint",
+    "lint:code-fix": "oxlint --fix",
     "lint:ext": "npm run build:firefox && web-ext lint --no-config-discovery --self-hosted -s .output/firefox",
-    "format": "biome format --fix",
+    "format": "oxfmt",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
     "release": "tsx scripts/release.ts",
     "build:e2e": "wxt build --mode e2e",
     "build:e2e:firefox": "wxt build -b firefox --mode e2e",
-    "testpage": "node testpage/server.mjs"
+    "testpage": "node testpage/server.mjs",
+    "lint:format": "oxfmt --check"
   },
   "dependencies": {
     "vue": "3.5.41"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.7",
     "@types/chrome": "0.2.5",
     "@vue/test-utils": "2.4.11",
     "@wxt-dev/module-vue": "1.0.3",
     "happy-dom": "20.11.1",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
     "tsx": "4.23.9",
     "typescript": "6.0.3",
     "vitest": "4.1.10",
     "vue-tsc": "3.3.9",
     "web-ext": "10.6.0",
     "wxt": "0.21.3"
+  },
+  "release": {
+    "channel": "github",
+    "browsers": [
+      "chrome",
+      "firefox"
+    ]
   }
 }

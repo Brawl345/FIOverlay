@@ -1,11 +1,7 @@
 import { PICKER_EVENT } from './messages';
 
 function isFilePicker(input: HTMLInputElement): boolean {
-  return (
-    input.type === 'file' &&
-    !input.disabled &&
-    !input.hasAttribute('webkitdirectory')
-  );
+  return input.type === 'file' && !input.disabled && !input.hasAttribute('webkitdirectory');
 }
 
 /**
@@ -34,11 +30,7 @@ function announce(input: HTMLInputElement): boolean {
   }
 }
 
-function restore(
-  target: object,
-  name: string,
-  descriptor: PropertyDescriptor | undefined,
-): void {
+function restore(target: object, name: string, descriptor: PropertyDescriptor | undefined): void {
   if (descriptor) Object.defineProperty(target, name, descriptor);
   else delete (target as Record<string, unknown>)[name];
 }

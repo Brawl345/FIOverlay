@@ -47,11 +47,7 @@ function isPrivateIpv6(address: string): boolean {
   if (mapped) return isPrivateIpv4(mapped);
   const first = Number.parseInt(address.split(':')[0] || '0', 16);
   // fc00::/7 (unique local), fe80::/10 (link local), ff00::/8 (multicast).
-  return (
-    (first & 0xfe00) === 0xfc00 ||
-    (first & 0xffc0) === 0xfe80 ||
-    (first & 0xff00) === 0xff00
-  );
+  return (first & 0xfe00) === 0xfc00 || (first & 0xffc0) === 0xfe80 || (first & 0xff00) === 0xff00;
 }
 
 /**
@@ -69,7 +65,5 @@ export function isPrivateHost(hostname: string): boolean {
   const ipv4 = ipv4Parts(host);
   if (ipv4) return isPrivateIpv4(ipv4);
   if (!host.includes('.')) return true;
-  return PRIVATE_SUFFIXES.some(
-    (suffix) => host === suffix || host.endsWith(`.${suffix}`),
-  );
+  return PRIVATE_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
 }
