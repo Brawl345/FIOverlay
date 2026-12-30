@@ -65,7 +65,7 @@ const editor = shallowRef<Item | null>(null);
 const camera = ref(false);
 const url = ref('');
 const error = ref('');
-const busy = ref(false);
+const running = ref(0);
 const progress = ref<DownloadProgress | null>(null);
 const dragDepth = ref(0);
 const editing = ref<number | null>(null);
@@ -103,6 +103,7 @@ const ICONS = {
 };
 
 const accept = computed(() => props.accept.trim());
+const busy = computed(() => running.value > 0);
 const dragging = computed(() => dragDepth.value > 0);
 const canReorder = computed(() => items.value.length > 1);
 const rehashable = computed(() => items.value.filter((item) => canRehash(item.file)));
@@ -227,7 +228,7 @@ async function run(
   task: (onProgress: (value: DownloadProgress) => void) => Promise<PickResult>,
 ): Promise<void> {
   if (busy.value) return;
-  busy.value = true;
+  running.value++;
   error.value = '';
   progress.value = null;
   try {
@@ -235,7 +236,7 @@ async function run(
   } catch {
     error.value = t('errorUnexpected');
   } finally {
-    busy.value = false;
+    running.value--;
     progress.value = null;
   }
 }
@@ -332,13 +333,17 @@ function browse(): void {
   picker.value?.click();
 }
 
-function onPicked(event: Event): void {
+async function onPicked(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement;
   const picked = Array.from(input.files ?? []);
   input.value = '';
-  if (picked.length > 0) {
-    error.value = '';
-    void addFiles(picked);
+  if (picked.length === 0) return;
+  error.value = '';
+  running.value++;
+  try {
+    await addFiles(picked);
+  } finally {
+    running.value--;
   }
 }
 
@@ -524,7 +529,7 @@ function applyEdit(file: File): void {
 
 async function confirm(): Promise<void> {
   if (!canConfirm.value) return;
-  busy.value = true;
+  running.value++;
   try {
     const strip = await getStripMetadata();
     // The pixels are touched last: a strip that runs afterwards could take the
@@ -540,7 +545,7 @@ async function confirm(): Promise<void> {
   } catch {
     error.value = t('errorRehashFailed');
   } finally {
-    busy.value = false;
+    running.value--;
   }
 }
 
