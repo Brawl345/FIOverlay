@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Date and file hash can be changed for all files at once
+
 ## v3.0.1
 
 - Fields with an invalid `accept` value like `*` take every file

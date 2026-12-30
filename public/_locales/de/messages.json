@@ -152,6 +152,9 @@
   "actionEdit": {
     "message": "Zuschneiden, drehen oder skalieren"
   },
+  "bulkLabel": {
+    "message": "Für alle Dateien"
+  },
   "actionResetDate": {
     "message": "Aktuelles Datum übernehmen"
   },

@@ -98,11 +98,17 @@ const ICONS = {
   url: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   discard:
     'M4.5 7h15M10 4h4M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7M10 11v5M14 11v5',
+  resetDate: 'M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5M12 7.5V12l3.5 2',
+  rehash: 'M9.5 4 7.5 20m9-16-2 16M4.5 9h15m-16 6h15',
 };
 
 const accept = computed(() => props.accept.trim());
 const dragging = computed(() => dragDepth.value > 0);
 const canReorder = computed(() => items.value.length > 1);
+const rehashable = computed(() => items.value.filter((item) => canRehash(item.file)));
+const hasEditable = computed(() => items.value.some(isEditable));
+const allDatesReset = computed(() => items.value.every((item) => item.resetDate));
+const allRehashed = computed(() => rehashable.value.every((item) => item.rehash));
 const canConfirm = computed(() => items.value.length > 0 && !busy.value);
 // Deliberately not gated on the scheme: an unusable URL earns an explanation,
 // not a button that silently stays dead.
@@ -394,6 +400,16 @@ function toggleRehash(id: number): void {
   items.value = items.value.map((item) =>
     item.id === id ? { ...item, rehash: !item.rehash } : item,
   );
+}
+
+function toggleAllDates(): void {
+  const resetDate = !allDatesReset.value;
+  items.value = items.value.map((item) => ({ ...item, resetDate }));
+}
+
+function toggleAllRehash(): void {
+  const rehash = !allRehashed.value;
+  items.value = items.value.map((item) => (canRehash(item.file) ? { ...item, rehash } : item));
 }
 
 function show(item: Item): void {
@@ -741,6 +757,52 @@ onMounted(() => {
       <p v-if="error" class="fio-error">{{ error }}</p>
       <p v-if="notice" class="fio-notice">{{ notice }}</p>
 
+      <div v-if="items.length > 1" class="fio-bulk" role="group" aria-labelledby="fio-bulk-label">
+        <span id="fio-bulk-label" class="fio-bulk-label">{{ t('bulkLabel') }}</span>
+        <button
+          type="button"
+          class="fio-icon-btn"
+          :class="{ 'is-on': allDatesReset }"
+          :aria-pressed="allDatesReset"
+          :aria-label="t('actionResetDate')"
+          :title="t('actionResetDate')"
+          @click="toggleAllDates"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              :d="ICONS.resetDate"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <button
+          v-if="rehashable.length"
+          type="button"
+          class="fio-icon-btn"
+          :class="{ 'is-on': allRehashed }"
+          :aria-pressed="allRehashed"
+          :aria-label="t('actionRehash')"
+          :title="t('actionRehashHint')"
+          @click="toggleAllRehash"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              :d="ICONS.rehash"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+        <span v-if="hasEditable" class="fio-icon-slot" />
+        <span class="fio-icon-slot" />
+      </div>
+
       <ul v-if="items.length" class="fio-list">
         <li
           v-for="item in items"
@@ -812,7 +874,7 @@ onMounted(() => {
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
-                d="M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5M12 7.5V12l3.5 2"
+                :d="ICONS.resetDate"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="1.7"
@@ -833,7 +895,7 @@ onMounted(() => {
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
-                d="M9.5 4 7.5 20m9-16-2 16M4.5 9h15m-16 6h15"
+                :d="ICONS.rehash"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="1.7"
@@ -841,6 +903,7 @@ onMounted(() => {
               />
             </svg>
           </button>
+          <span v-else-if="rehashable.length" class="fio-icon-slot" />
           <button
             v-if="isEditable(item)"
             type="button"
@@ -860,6 +923,7 @@ onMounted(() => {
               />
             </svg>
           </button>
+          <span v-else-if="hasEditable" class="fio-icon-slot" />
           <button
             type="button"
             class="fio-icon-btn"

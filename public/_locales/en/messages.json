@@ -152,6 +152,9 @@
   "actionEdit": {
     "message": "Crop, rotate or scale"
   },
+  "bulkLabel": {
+    "message": "For all files"
+  },
   "actionResetDate": {
     "message": "Use current date"
   },
