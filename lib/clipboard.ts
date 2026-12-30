@@ -1,5 +1,4 @@
 import { type Browser, browser } from 'wxt/browser';
-import { base64ToBytes } from './base64';
 import {
   dataUrlToBlob,
   extensionForMime,
@@ -91,7 +90,7 @@ export function downloadUrl(
           onProgress({ loaded: 0, total });
           break;
         case 'chunk':
-          parts.push(base64ToBytes(event.data));
+          parts.push(Uint8Array.fromBase64(event.data));
           onProgress({ loaded: event.loaded, total });
           break;
         case 'done': {

@@ -34,6 +34,8 @@ export default defineConfig({
           128: '/icons/128.png',
         },
       },
+      // `Uint8Array.prototype.toBase64` exists since Chrome 140.
+      ...(browser === 'chrome' ? { minimum_chrome_version: '140' } : {}),
       ...(updates && browser === 'chrome' ? { update_url: `${updateBase}/updates.xml` } : {}),
       options_ui: {
         page: 'options.html',

@@ -1,6 +1,5 @@
 import { type Browser, browser } from 'wxt/browser';
 import { defineBackground } from '#imports';
-import { bytesToBase64 } from '../lib/base64';
 import {
   DomainQuotaError,
   getDisabledDomains,
@@ -180,7 +179,7 @@ async function streamDownload(
         send({ type: 'error', error: 'errorTooLarge' });
         return;
       }
-      send({ type: 'chunk', data: bytesToBase64(value), loaded });
+      send({ type: 'chunk', data: value.toBase64(), loaded });
     }
 
     if (!signal.aborted) send({ type: 'done' });
