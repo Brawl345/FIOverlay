@@ -5,6 +5,7 @@
 - Date and file hash can be changed for all files at once
 - The progress bar also shows while files chosen with "Browse" are converted
 - Large files download faster from a URL, needs Chrome 140 or newer
+- Converting or rehashing many images at once takes less memory
 
 ## v3.0.1
 

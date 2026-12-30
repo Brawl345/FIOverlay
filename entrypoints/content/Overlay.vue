@@ -7,6 +7,7 @@ import {
   filesFromDataTransfer,
   type PickResult,
 } from '../../lib/clipboard';
+import { mapLimited } from '../../lib/concurrency';
 import {
   convertImage,
   editOutputType,
@@ -85,6 +86,8 @@ const ACCEPT_GROUPS: Record<string, string> = {
   'audio/*': 'acceptGroupAudio',
   'text/*': 'acceptGroupText',
 };
+/** Chrome encodes one canvas at a time, Firefox needs about four to be fully busy. */
+const MAX_PARALLEL_IMAGES = 4;
 /** Paths on a 24×24 stroke grid. */
 const ICONS = {
   upload:
@@ -183,8 +186,10 @@ async function convertForField(file: File): Promise<Item | null> {
 
 async function addFiles(files: readonly File[]): Promise<void> {
   const pattern = accept.value;
-  const results = await Promise.all(
-    files.map((file): Promise<Item | null> | Item =>
+  const results = await mapLimited(
+    files,
+    MAX_PARALLEL_IMAGES,
+    (file): Promise<Item | null> | Item =>
       !pattern || matchesAccept(file, pattern)
         ? {
             id: nextId++,
@@ -196,7 +201,6 @@ async function addFiles(files: readonly File[]): Promise<void> {
             rehash: false,
           }
         : convertForField(file),
-    ),
   );
   const accepted = results.filter((item): item is Item => item !== null);
   const rejected = results.length - accepted.length;
@@ -534,13 +538,11 @@ async function confirm(): Promise<void> {
     const strip = await getStripMetadata();
     // The pixels are touched last: a strip that runs afterwards could take the
     // change with it.
-    const files = await Promise.all(
-      items.value.map(async (item) => {
-        const file = fileOf(item);
-        const clean = strip ? await stripMetadata(file) : file;
-        return item.rehash ? await rehashFile(clean) : clean;
-      }),
-    );
+    const files = await mapLimited(items.value, MAX_PARALLEL_IMAGES, async (item) => {
+      const file = fileOf(item);
+      const clean = strip ? await stripMetadata(file) : file;
+      return item.rehash ? await rehashFile(clean) : clean;
+    });
     emit('confirm', files);
   } catch {
     error.value = t('errorRehashFailed');
