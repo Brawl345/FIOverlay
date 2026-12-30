@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.1.0
 
 - Date and file hash can be changed for all files at once
 - The progress bar also shows while files chosen with "Browse" are converted
